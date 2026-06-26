@@ -408,17 +408,23 @@ function withScope(value: JsonRecord): JsonRecord {
 
 function lastFlag(args: string[], key: string): string | null {
   const prefix = `--${key}=`
-  for (let i = args.length - 1; i >= 0; i -= 1) {
-    const arg = args[i]
+  const own_args = ownFlagArgs(args)
+  for (let i = own_args.length - 1; i >= 0; i -= 1) {
+    const arg = own_args[i]
     if (arg === undefined) throw new Error("argument parser reached an invalid position")
     if (arg.startsWith(prefix)) return arg.slice(prefix.length)
-    if (arg === `--${key}`) return args[i + 1] ?? null
+    if (arg === `--${key}`) return own_args[i + 1] ?? null
   }
   return null
 }
 
 function hasFlag(args: string[], key: string): boolean {
-  return args.includes(`--${key}`)
+  return ownFlagArgs(args).includes(`--${key}`)
+}
+
+function ownFlagArgs(args: string[]): string[] {
+  const split_idx = args.indexOf("--")
+  return split_idx === -1 ? args : args.slice(0, split_idx)
 }
 
 function stableContinueCommand(run_dir: string, session_id: string, cwd: string, timeout_ms: string): string[] {

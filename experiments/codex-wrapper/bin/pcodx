@@ -118,4 +118,48 @@ if [[ -n "${PCODX_SESSION_ID:-}" ]]; then
   pcodx_frontend_args+=(--session-id "$PCODX_SESSION_ID")
 fi
 
-exec bun run "$root/src/agent-cli.ts" frontend "${pcodx_frontend_args[@]}" -- "$@"
+frontend_flag_takes_value() {
+  case "$1" in
+    --run-dir|--session-id|--cwd|--child-codex-home|--source-codex-home|--model|--proxy-port|--upstream-port) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+frontend_flag_allowed() {
+  case "$1" in
+    --dry-run|--help) return 0 ;;
+    --run-dir=*|--session-id=*|--cwd=*|--child-codex-home=*|--source-codex-home=*|--model=*|--proxy-port=*|--upstream-port=*) return 0 ;;
+    *) frontend_flag_takes_value "$1" ;;
+  esac
+}
+
+frontend_user_args=()
+codex_args=()
+while [[ "$#" -gt 0 ]]; do
+  case "$1" in
+    --)
+      shift
+      codex_args+=("$@")
+      break
+      ;;
+    *)
+      if ! frontend_flag_allowed "$1"; then
+        codex_args+=("$@")
+        break
+      fi
+      frontend_user_args+=("$1")
+      if frontend_flag_takes_value "$1"; then
+        flag="$1"
+        shift
+        if [[ "$#" -eq 0 ]]; then
+          echo "$flag requires a value" >&2
+          exit 2
+        fi
+        frontend_user_args+=("$1")
+      fi
+      shift
+      ;;
+  esac
+done
+
+exec bun run "$root/src/agent-cli.ts" frontend "${pcodx_frontend_args[@]}" "${frontend_user_args[@]}" -- "${codex_args[@]}"

@@ -28,6 +28,29 @@ const STATE_RETENTION_DAYS = 14
 const CHILD_AUTH_MARKER = "pcodx-frontend-proxy"
 let n_default_run_dirs = 0
 const AUTH_ENV_KEYS = ["OPENAI_API_KEY", "CODEX_API_KEY", "CODEX_ACCESS_TOKEN", "OPENAI_ACCESS_TOKEN"]
+const CODEX_GLOBAL_FLAG_HAS_VALUE = new Set([
+  "--add-dir",
+  "--ask-for-approval",
+  "--cd",
+  "--config",
+  "--cwd",
+  "--disable",
+  "--enable",
+  "--image",
+  "--local-provider",
+  "--model",
+  "--profile",
+  "--remote",
+  "--remote-auth-token-env",
+  "--sandbox",
+  "-C",
+  "-a",
+  "-c",
+  "-i",
+  "-m",
+  "-p",
+  "-s",
+])
 const SAFE_TOP_LEVEL_CONFIG_KEYS = [
   "model",
   "model_provider",
@@ -502,8 +525,20 @@ function defaultSessionId(run_dir: string): string {
 }
 
 async function defaultRunDirForLaunch(cwd: string, codex_args: string[]): Promise<string> {
-  if (codex_args[0] === "resume") return await latestRunDir(cwd) ?? defaultRunDir(cwd)
+  if (codexSubcommand(codex_args) === "resume") return await latestRunDir(cwd) ?? defaultRunDir(cwd)
   return defaultRunDir(cwd)
+}
+
+function codexSubcommand(codex_args: string[]): string | null {
+  for (let i = 0; i < codex_args.length; i += 1) {
+    const arg = codex_args[i]
+    if (arg === undefined) throw new Error("argument parser reached an invalid position")
+    if (arg === "--") return codex_args[i + 1] ?? null
+    if (!arg.startsWith("-")) return arg
+    if (arg.includes("=")) continue
+    if (CODEX_GLOBAL_FLAG_HAS_VALUE.has(arg)) i += 1
+  }
+  return null
 }
 
 function defaultRunDir(cwd: string): string {
