@@ -71,7 +71,7 @@ Our synthetic compaction parts carry:
 ```ts
 {
   type: "text",
-  text: "[compacted: session ses...: msg... .. msg... — <summary>]",
+  text: "[compacted: session ses1: msg1..msg5 — <summary>]",
   synthetic: true,
   source: "opencode-partial-compact",
 }
