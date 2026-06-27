@@ -10,7 +10,7 @@ checked against Opencode CLI 1.15.10 with `@opencode-ai/plugin`/
 Exposes three tools:
 
 - `partial_compact_instructions()` returns the named instruction block
-  `opencode-partial-compact`. Agents should read it before calling
+  `agent-partial-compact`. Agents should read it before calling
   `partial_compact` if it is not already in their context window.
 - `partial_compact_current_session_message_ids()` returns the current session's
   ordered visible `msg...` IDs after existing partial compactions are applied,

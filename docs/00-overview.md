@@ -90,7 +90,7 @@ it injects only a compact status line such as `current context window: 42k
 The 16k setting is the target cadence; if
 a known effective budget is smaller than the target, the runtime clamps to
 an internal ~80% safety interval so reminders can still fire before exhaustion.
-Agents can fetch the full named `opencode-partial-compact` instruction through
+Agents can fetch the full named `agent-partial-compact` instruction through
 `partial_compact_instructions` and current visible endpoints through
 `partial_compact_current_session_message_ids`.
 

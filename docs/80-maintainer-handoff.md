@@ -109,7 +109,7 @@ loaded this plugin before judging live tool/schema behavior.
 - Add mandatory periodic reminders and stronger tool wording because
     native auto-compaction is disabled and
     agents otherwise under-use optional context-hygiene tools.
-- Add the named `opencode-partial-compact`
+- Add the named `agent-partial-compact`
     instruction behind a read-only tool because
     Opencode plugin 1.15.x exposes tools/hooks,
     not first-class skill/resource registration.
