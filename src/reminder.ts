@@ -110,10 +110,8 @@ export function reminderText(input: { tokenEstimate: number; model?: ModelLike }
   }).replace(/\s*\n+\s*/g, " ").trim()
 }
 
-export function reminderTextWithMessageIDs(input: {
-  sessionID: string
+export function reminderTextForInjection(input: {
   tokenEstimate: number
-  messages: readonly Message[]
   model?: ModelLike
 }): string {
   return reminderText(input)
@@ -155,10 +153,8 @@ export async function maybeInjectReminder(input: {
     debugLog(`partial_compact reminder skipped: session=${input.sessionID} visible_tokens≈${tokenEstimate} last≈${lastEstimate} interval=${interval} level=${usageLevel(tokenEstimate, input.model)}`)
     return
   }
-  input.output.system.push(reminderTextWithMessageIDs({
-    sessionID: input.sessionID,
+  input.output.system.push(reminderTextForInjection({
     tokenEstimate,
-    messages: visible,
     ...(input.model ? { model: input.model } : {}),
   }))
   if (!messageID) return

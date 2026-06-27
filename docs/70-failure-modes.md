@@ -147,9 +147,9 @@ the native-compacted view.
     Single-process, atomic state writes after tool returns;
     the failure window is small. v0.1 may add transactionality.
 - Agent copying msg-IDs into file edits (OQ-15).
-    v0 injects ordered `msg...` ID snapshots only in
-    partial-compact reminders and instruction-tool results, not as
-    per-part tags.
+    v0 exposes ordered `msg...` endpoint snapshots only through
+    `partial_compact_current_session_message_ids`, not reminders,
+    instruction-tool results, or per-part tags.
     The surface area is intentionally narrow, but
     agents must treat snapshots as endpoint references only and
     refresh after compaction or later turns.

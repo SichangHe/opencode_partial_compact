@@ -46,7 +46,7 @@ There is no `pc_peek`, `pc_restore`, or `pc_list` in v0.
     the breakpoint moves with us. Break-even: 1 turn.
 - Compactions in the **middle of history** invalidate the cached prefix from
     the system breakpoint forward.
-    Break-even for a 5k compaction in a 50k context: ~11 turns.
+    Break-even for a 5k compaction in a 50k context: ~103 turns.
     Math in [`40-kv-cache-strategy.md`](40-kv-cache-strategy.md).
 
 The tool description nudges the agent toward the cheap case but

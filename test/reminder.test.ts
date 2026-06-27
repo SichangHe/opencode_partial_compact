@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "bun:test"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { maybeInjectReminder, estimateVisibleTokens, reminderText, reminderTextWithMessageIDs, effectiveReminderInterval } from "../src/reminder"
+import { maybeInjectReminder, estimateVisibleTokens, reminderText, reminderTextForInjection, effectiveReminderInterval } from "../src/reminder"
 import { addCompaction, loadState, recordReminder, _clearCache, _setStorageDir } from "../src/state"
 
 const sid = "ses01REMINDER000000000"
@@ -44,7 +44,7 @@ describe("partial compact reminders", () => {
       cfg: { reminder_enabled: true, reminder_interval_tokens: 100 },
     })
 
-    expect(output.system).toEqual([reminderTextWithMessageIDs({ sessionID: sid, tokenEstimate, messages, model: { limit: { context: 10000 } } })])
+    expect(output.system).toEqual([reminderTextForInjection({ tokenEstimate, model: { limit: { context: 10000 } } })])
     expect(output.system[0]).toMatch(/^current context window: [0-9.]+k \(\d+% full\)$/)
     expect(output.system[0]).not.toContain("Current-session message IDs")
     expect(output.system[0]).not.toContain("<instruction name=\"opencode-partial-compact\">")
@@ -127,7 +127,7 @@ describe("partial compact reminders", () => {
 
     await maybeInjectReminder({ sessionID: sid, output, messages: bigger, cfg })
 
-    expect(output.system).toEqual([reminderTextWithMessageIDs({ sessionID: sid, tokenEstimate, messages: bigger })])
+    expect(output.system).toEqual([reminderTextForInjection({ tokenEstimate })])
   })
 
   it("rebaselines reminder cadence after visible context shrinks", async () => {
@@ -180,7 +180,7 @@ describe("partial compact reminders", () => {
     })
 
     expect(tokenEstimate).toBeGreaterThanOrEqual(2240)
-    expect(output.system).toEqual([reminderTextWithMessageIDs({ sessionID: sid, tokenEstimate, messages, model: { limit: { context: 2800 } } })])
+    expect(output.system).toEqual([reminderTextForInjection({ tokenEstimate, model: { limit: { context: 2800 } } })])
   })
 
   it("keeps the configured interval when the model context can support it", async () => {
