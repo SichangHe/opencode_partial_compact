@@ -12,7 +12,7 @@ Three tools:
 
 ```text
 partial_compact(ranges: [{ from_message_id, to_message_id, summary }, ...])
-partial_compact_instructions() -> instruction block "opencode-partial-compact"
+partial_compact_instructions() -> instruction block "agent-partial-compact"
 partial_compact_current_session_message_ids() -> ordered visible current-session msg... IDs
 ```
 

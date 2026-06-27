@@ -692,6 +692,49 @@ describe("agent wrapper", () => {
     }
   })
 
+  it("routes cleanup-old-runs through the stable pcodx launcher", async () => {
+    const source_codex_home = await mkdtemp(join(tmpdir(), "pcodx-source-codex-home-test-"))
+    const xdg_state_home = await mkdtemp(join(tmpdir(), "pcodx-xdg-state-test-"))
+    const cwd = await mkdtemp(join(tmpdir(), "pcodx-bin-cwd-test-"))
+    const old_date_dir = join(xdg_state_home, "pcodx", "runs", "2000-01-01")
+    const old_run_dir = join(old_date_dir, "old-run")
+    const active_run_dir = join(xdg_state_home, "pcodx", "runs", "2099-01-01", "active-run")
+    try {
+      await mkdir(old_run_dir, { recursive: true })
+      await writeFile(join(old_run_dir, "ledger.json"), "keep", "utf8")
+      const old_time = new Date("2000-01-02T00:00:00Z")
+      await utimes(old_run_dir, old_time, old_time)
+      await utimes(old_date_dir, old_time, old_time)
+
+      const result = spawnSync(join(ROOT, "bin", "pcodx"), [
+        "--dry-run",
+        "--cleanup-old-runs",
+        "--run-dir",
+        active_run_dir,
+        "--source-codex-home",
+        source_codex_home,
+        "--",
+        "--no-alt-screen",
+      ], {
+        cwd,
+        encoding: "utf8",
+        timeout: 30000,
+        env: { ...process.env, XDG_STATE_HOME: xdg_state_home },
+      })
+
+      expect(result.status).toBe(0)
+      const parsed = requireRecord(JSON.parse(result.stdout))
+      const cleanup = requireRecord(parsed.cleanup_old_runs)
+      expect(cleanup.candidate_dirs).toEqual([old_date_dir])
+      expect(cleanup.deleted_dirs).toEqual([])
+      expect(await readFile(join(old_run_dir, "ledger.json"), "utf8")).toBe("keep")
+    } finally {
+      await rm(source_codex_home, { recursive: true, force: true })
+      await rm(xdg_state_home, { recursive: true, force: true })
+      await rm(cwd, { recursive: true, force: true })
+    }
+  })
+
   it("refuses to launch with unmanaged child Codex auth", async () => {
     const source_codex_home = await mkdtemp(join(tmpdir(), "pcodx-source-codex-home-test-"))
     const run_dir = await mkdtemp(join(tmpdir(), "pcodx-frontend-launch-test-"))

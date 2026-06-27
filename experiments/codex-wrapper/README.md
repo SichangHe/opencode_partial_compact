@@ -96,7 +96,7 @@
   - PCODX partial compaction is exposed as dynamic app-server tools, not a redefined slash command
   - `--model <model>` or `PCODX_MODEL=<model>` controls the native Codex launch model; explicit `--model` rejects an additional raw Codex `--model`/`-m`
   - ordinary completed Codex items such as command executions, file changes, MCP calls, and web search are recorded into the ledger on non-compacting turns
-  - after each completed non-compacting turn, the proxy injects a small PCODX turn ledger id receipt into the app-server thread so the next model turn sees reliable fresh `msg...` ids
+  - the proxy does not inject a separate in-thread ID receipt after ordinary turns; the next PCODX-seeded upstream thread sees recorded `msg...` ids in the ledger render
   - visible PCODX ids may be `msg...` message ids or `cmp...` compacted-range ids; either kind can be used as a `partial_compact` range endpoint
   - internal PCODX dynamic tool calls are mirrored back to the native front-end as completed dynamic-tool items so the UI has a visible compaction event
   - app-server `thread/tokenUsage/updated` notifications feed the same roughly 16k-token reminder tracker used by the controller; due reminders are passed as next-turn `additionalContext`

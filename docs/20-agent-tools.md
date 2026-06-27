@@ -4,7 +4,7 @@ Three tools.
 `partial_compact` matches the user-facing slash command while
 remaining clear of oh-my-openagent and Opencode built-ins.
 `partial_compact_instructions`
-returns the named instruction block `opencode-partial-compact`;
+returns the named instruction block `agent-partial-compact`;
 agents should read it before calling `partial_compact` if it is not already in
 the context window.
 `partial_compact_current_session_message_ids`
@@ -63,7 +63,7 @@ the next turn unless enough new visible context has actually accumulated.
 
 ## `partial_compact_instructions`
 
-Returns `<instruction name="opencode-partial-compact">...</instruction>`.
+Returns `<instruction name="agent-partial-compact">...</instruction>`.
 The instruction explains why to compact, what to preserve, how to
 target staying below 50%, how to
 retain important system/user prompt requirements while

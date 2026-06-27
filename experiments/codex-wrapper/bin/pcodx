@@ -127,7 +127,7 @@ frontend_flag_takes_value() {
 
 frontend_flag_allowed() {
   case "$1" in
-    --dry-run|--help) return 0 ;;
+    --dry-run|--help|--cleanup-old-runs) return 0 ;;
     --run-dir=*|--session-id=*|--cwd=*|--child-codex-home=*|--source-codex-home=*|--model=*|--proxy-port=*|--upstream-port=*) return 0 ;;
     *) frontend_flag_takes_value "$1" ;;
   esac

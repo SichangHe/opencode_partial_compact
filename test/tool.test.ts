@@ -243,7 +243,7 @@ describe("partial_compact tool", () => {
     const raw = await instructionTool.execute({}, context())
     const output = typeof raw === "string" ? raw : raw.output
 
-    expect(output).toContain("<instruction name=\"opencode-partial-compact\">")
+    expect(output).toContain("<instruction name=\"agent-partial-compact\">")
     expect(output).toContain("Partial compaction replaces no-longer-needed messages")
     expect(output).not.toContain("Current-session message IDs for `partial_compact`")
   })
@@ -253,7 +253,7 @@ describe("partial_compact tool", () => {
     const raw = await instructionTool.execute({}, context())
     const output = typeof raw === "string" ? raw : raw.output
 
-    expect(output).toContain("<instruction name=\"opencode-partial-compact\">")
+    expect(output).toContain("<instruction name=\"agent-partial-compact\">")
     expect(output).not.toContain("Current-session message IDs for `partial_compact`")
     expect(output).not.toContain("msg01A, msg01B, msg01C, msg01D")
   })
@@ -319,7 +319,7 @@ describe("partial_compact tool", () => {
     const idsRaw = await hooks.tool.partial_compact_current_session_message_ids.execute({}, context())
     const idsOutput = typeof idsRaw === "string" ? idsRaw : idsRaw.output
 
-    expect(instructionOutput).toContain("<instruction name=\"opencode-partial-compact\">")
+    expect(instructionOutput).toContain("<instruction name=\"agent-partial-compact\">")
     expect(instructionOutput).not.toContain("Current-session message IDs for `partial_compact`")
     expect(idsOutput).toContain("Current-session message IDs for `partial_compact`")
     expect(idsOutput).toContain("msg01A, msg01B, msg01C, msg01D")
