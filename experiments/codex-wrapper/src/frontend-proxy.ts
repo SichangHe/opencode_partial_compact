@@ -2,7 +2,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises"
 import { join, resolve } from "node:path"
 import { ContextWindowReminderTracker } from "./app-server-adapter.js"
 import { WrapperLedger } from "./ledger.js"
-import { loadSharedPrompt, renderSharedPrompt } from "./shared-prompts.js"
+import { loadSharedPrompt, PCODX_PARTIAL_COMPACT_DEVELOPER_INSTRUCTIONS, PCODX_PARTIAL_COMPACT_DYNAMIC_TOOLS } from "./shared-prompts.js"
 import type { PartialCompactRange } from "./types.js"
 
 type RequestId = string | number
@@ -87,63 +87,8 @@ export type PcodxFrontendProxyServer = {
 export const FRONTEND_ACCEPTANCE_SCOPE = "codex front-end remote app-server proxy"
 export const FRONTEND_ACCEPTANCE_SCOPE_TEXT = `acceptance_scope=${FRONTEND_ACCEPTANCE_SCOPE}`
 
-const PCODX_DEVELOPER_INSTRUCTIONS = [
-  "PCODX partial compaction is available in this Codex front-end session through dynamic tools.",
-  loadSharedPrompt("partial-compact-instruction.md"),
-  "Use visible `msg...` message ids or `cmp...` compacted-range ids in `partial_compact` ranges; call `partial_compact_current_session_message_ids` if you need to refresh the current visible id list.",
-  "`cmp...` ids refer to already-compacted ranges and can be used as range endpoints when merging or replacing older summaries.",
-  "After a successful PCODX compaction, the proxy starts the next upstream app-server turn from a fresh thread seeded only with the compacted ledger render.",
-].join("\n")
-const PCODX_TOOL_DESCRIPTION = renderSharedPrompt(loadSharedPrompt("partial-compact-tool-description.md"), {
-  INSTRUCTION_POINTER: loadSharedPrompt("partial-compact-instruction-pointer.md"),
-})
-
-const PCODX_DYNAMIC_TOOLS = [
-  {
-    name: "partial_compact_instructions",
-    description: loadSharedPrompt("partial-compact-instruction-tool-description.md"),
-    inputSchema: {
-      type: "object",
-      properties: {},
-      additionalProperties: false,
-    },
-  },
-  {
-    name: "partial_compact_current_session_message_ids",
-    description: loadSharedPrompt("current-session-message-ids-tool-description.md"),
-    inputSchema: {
-      type: "object",
-      properties: {},
-      additionalProperties: false,
-    },
-  },
-  {
-    name: "partial_compact",
-    description: PCODX_TOOL_DESCRIPTION,
-    inputSchema: {
-      type: "object",
-      properties: {
-        ranges: {
-          type: "array",
-          description: loadSharedPrompt("partial-compact-arg-ranges.md"),
-          minItems: 1,
-          items: {
-            type: "object",
-            properties: {
-              from_message_id: { type: "string", description: loadSharedPrompt("partial-compact-range-from-message-id.md") },
-              to_message_id: { type: "string", description: loadSharedPrompt("partial-compact-range-to-message-id.md") },
-              summary: { type: "string", description: loadSharedPrompt("partial-compact-range-summary.md") },
-            },
-            required: ["from_message_id", "to_message_id", "summary"],
-            additionalProperties: false,
-          },
-        },
-      },
-      required: ["ranges"],
-      additionalProperties: false,
-    },
-  },
-]
+const PCODX_DEVELOPER_INSTRUCTIONS = PCODX_PARTIAL_COMPACT_DEVELOPER_INSTRUCTIONS
+const PCODX_DYNAMIC_TOOLS = PCODX_PARTIAL_COMPACT_DYNAMIC_TOOLS
 
 export async function startPcodxFrontendProxy(options: PcodxFrontendProxyOptions): Promise<PcodxFrontendProxyServer> {
   const host = options.host ?? "127.0.0.1"

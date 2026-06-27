@@ -79,7 +79,8 @@
   - lowercase system-tool command after linking: `pcodx`
   - normal Codex arguments are passed directly, for example `pcodx --model gpt-5.5`
   - resume uses the native Codex command surface through the proxy, for example `pcodx resume --last` or `pcodx resume <codex-session-id>`
-  - the run directory defaults to the current working directory; the PCODX ledger session label defaults to that directory name
+  - the run directory defaults to `$XDG_STATE_HOME/pcodx/runs/<date>/<cwd>-<hash>-<stamp>` or `~/.local/state/pcodx/runs/...`; the PCODX ledger session label defaults to that run directory name
+  - old run cleanup is disabled by default; `--cleanup-old-runs` explicitly prunes old `$XDG_STATE_HOME/pcodx/runs` date directories and dry-run reports the candidates without deleting them
   - on exit the launcher prints `pcodx_session_id=<label>` and `pcodx_resume_command=pcodx resume --last`
   - debug sidecar/server mode is explicit: `pcodx server` or `pcodx sidecar`
   - launches real Codex front-end with `codex --remote`
@@ -164,8 +165,8 @@
   - minimal working self-compaction uses a PCODX-owned ledger plus fresh app-server threads, because fresh threads can be seeded with only the compacted render
   - the controller path owns both UI and turns; the front-end proxy path lets native Codex own UI while PCODX owns upstream turn replacement
   - current stock CLI/MCP workers do not expose their live thread id, transcript mutation API, or app-server connection to the MCP server
-  - `pcodx resume ...` delegates to native Codex `resume ...` through the same proxy and reuses the current working directory as the PCODX run directory
-  - PCODX ledger synchronization is durable when launch and resume happen from the same working directory, because the ledger files live there
+  - `pcodx resume ...` delegates to native Codex `resume ...` through the same proxy and reuses the latest PCODX run directory for the current working directory unless `--run-dir` is explicit
+  - PCODX ledger synchronization is durable when launch and resume happen from the same working directory, because the launcher maps that working directory back to the latest matching run under `$XDG_STATE_HOME/pcodx/runs`
   - exact remaining resume blocker: this repo cannot reconstruct a missing PCODX ledger from an arbitrary native Codex session UUID because Codex does not expose that transcript and session mapping to the wrapper as a supported API
   - app-server reminder injection is based on completed-turn usage and a roughly 16k-token cadence, so it is a next-turn reminder rather than a live mid-turn hidden-context gauge
   - `codex debug prompt-input` renders the model-visible prompt item list, but does not report token usage

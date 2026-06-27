@@ -23,6 +23,15 @@ type ChildCodexSetup = {
   env: NodeJS.ProcessEnv
 }
 
+type CleanupOldRunsReport = {
+  enabled: true
+  retention_days: number
+  dry_run: boolean
+  runs_dir: string
+  candidate_dirs: string[]
+  deleted_dirs: string[]
+}
+
 const DEFAULT_PROXY_API_KEY = "cligate-local-proxy"
 const STATE_RETENTION_DAYS = 14
 const CHILD_AUTH_MARKER = "pcodx-frontend-proxy"
@@ -75,7 +84,7 @@ async function main(argv: string[]): Promise<void> {
   const dry_run = parsed.flags.has("dry-run")
   const run_dir = resolve(explicit_run_dir ?? await defaultRunDirForLaunch(cwd, parsed.codex_args))
   const session_id = lastFlag(parsed, "session-id") ?? defaultSessionId(run_dir)
-  if (!dry_run) await cleanupOldStateRuns(run_dir)
+  const cleanup_old_runs_report = parsed.flags.has("cleanup-old-runs") ? await cleanupOldStateRuns(run_dir, { dry_run }) : null
   const proxy_port = await choosePort(parsed, "proxy-port")
   const upstream_port = await choosePort(parsed, "upstream-port")
   const proxy_url = `ws://127.0.0.1:${proxy_port}`
@@ -117,6 +126,7 @@ async function main(argv: string[]): Promise<void> {
       upstream_app_server_command: shellCommand(app_server_cmd),
       slash_command_surface: "native Codex front-end via `codex --remote`; `/review` reaches app-server `review/start`, native `/compact` reaches `thread/compact/start`",
       context_shrink_route: "PCODX proxy handles dynamic `partial_compact`, then starts the next upstream turn on a fresh app-server thread seeded from the compacted ledger render",
+      ...(cleanup_old_runs_report === null ? {} : { cleanup_old_runs: cleanup_old_runs_report }),
     })
     return
   }
@@ -138,6 +148,9 @@ async function main(argv: string[]): Promise<void> {
       port: proxy_port,
     })
     process.stdout.write(`${FRONTEND_ACCEPTANCE_SCOPE_TEXT}\n`)
+    if (cleanup_old_runs_report !== null) {
+      process.stdout.write(`pcodx_cleanup_old_runs_deleted=${cleanup_old_runs_report.deleted_dirs.length}\n`)
+    }
     process.stdout.write(`pcodx_proxy_url=${proxy.url}\n`)
     process.stdout.write(`pcodx_run_dir=${run_dir}\n`)
     process.stdout.write(`pcodx_child_codex_home=${child_setup.child_codex_home}\n`)
@@ -166,7 +179,7 @@ function parseArgs(argv: string[]): ParsedArgs {
   for (let i = 0; i < own_args.length; i += 1) {
     const arg = own_args[i]
     if (arg === undefined) throw new Error("argument parser reached an invalid position")
-    if (arg === "--dry-run" || arg === "--help") {
+    if (arg === "--dry-run" || arg === "--help" || arg === "--cleanup-old-runs") {
       flags.set(arg.slice(2), ["true"])
       continue
     }
@@ -515,6 +528,7 @@ function printHelp(): void {
     "  --proxy-port <port>    proxy listen port",
     "  --upstream-port <port> upstream app-server listen port",
     "  --dry-run              print commands without launching",
+    "  --cleanup-old-runs     explicitly prune old $XDG_STATE_HOME/pcodx/runs date dirs; disabled by default",
     "",
   ].join("\n"))
 }
@@ -580,7 +594,7 @@ async function latestRunDir(cwd: string): Promise<string | null> {
   return candidates[0]?.path ?? null
 }
 
-async function cleanupOldStateRuns(active_run_dir: string): Promise<void> {
+async function cleanupOldStateRuns(active_run_dir: string, options: { dry_run: boolean }): Promise<CleanupOldRunsReport> {
   const runs_dir = join(stateRoot(), "runs")
   const entries = await readdir(runs_dir, { withFileTypes: true }).catch((err: unknown) => {
     if (isMissingFileError(err)) return []
@@ -588,14 +602,28 @@ async function cleanupOldStateRuns(active_run_dir: string): Promise<void> {
   })
   const cutoff_ms = Date.now() - STATE_RETENTION_DAYS * 24 * 60 * 60 * 1000
   const active = resolve(active_run_dir)
-  await Promise.all(entries
-    .filter(entry => entry.isDirectory() && /^\d{4}-\d{2}-\d{2}$/.test(entry.name))
-    .map(async entry => {
-      const path = join(runs_dir, entry.name)
-      if (containsPath(path, active)) return
-      const info = await stat(path)
-      if (info.mtimeMs < cutoff_ms) await rm(path, { recursive: true, force: true })
-    }))
+  const candidate_dirs: string[] = []
+  const deleted_dirs: string[] = []
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !/^\d{4}-\d{2}-\d{2}$/.test(entry.name)) continue
+    const path = join(runs_dir, entry.name)
+    if (containsPath(path, active)) continue
+    const info = await stat(path)
+    if (info.mtimeMs >= cutoff_ms) continue
+    candidate_dirs.push(path)
+    if (!options.dry_run) {
+      await rm(path, { recursive: true, force: true })
+      deleted_dirs.push(path)
+    }
+  }
+  return {
+    enabled: true,
+    retention_days: STATE_RETENTION_DAYS,
+    dry_run: options.dry_run,
+    runs_dir,
+    candidate_dirs,
+    deleted_dirs,
+  }
 }
 
 function resumeCommand(input: { run_dir: string; cwd: string; session_id: string }): string {

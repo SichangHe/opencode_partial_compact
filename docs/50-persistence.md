@@ -25,8 +25,8 @@ DCP uses `.../plugin/dcp/{sessionId}.json` with the same shape.
   "compactions": [
     {
       "session_id": "ses01HZQ...",
-      "from_message_id": "msg01HZQ..3",
-      "to_message_id":   "msg01HZQ..7",
+      "from_message_id": "msg1",
+      "to_message_id":   "msg5",
       "summary": "Read 12 files (...) — irrelevant.",
       "n_messages_replaced": 5,
       "created_at_iso": "2026-05-16T..."
@@ -35,7 +35,7 @@ DCP uses `.../plugin/dcp/{sessionId}.json` with the same shape.
   ],
   "last_reminder": {
     "visible_token_estimate": 42000,
-    "message_id": "msg01HZQ..9",
+    "message_id": "msg6",
     "created_at_iso": "2026-05-16T..."
   },
   "last_written_iso": "2026-05-16T..."

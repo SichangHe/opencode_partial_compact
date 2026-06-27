@@ -29,19 +29,21 @@ export class WrapperLedger {
     if (!Array.isArray(raw.messages)) throw new Error("ledger snapshot messages must be an array")
     if (!Array.isArray(raw.compactions)) throw new Error("ledger snapshot compactions must be an array")
     const ledger = new WrapperLedger(raw.session_id)
+    const message_id_map = new Map<string, string>()
     const message_ids = new Set<string>()
     let max_message_n = 0
     for (const raw_message of raw.messages) {
       const message = parseLedgerMessage(raw_message)
       if (message_ids.has(message.id)) throw new Error(`duplicate message id ${message.id}`)
       message_ids.add(message.id)
+      if (isRecord(raw_message) && typeof raw_message.id === "string") message_id_map.set(raw_message.id, message.id)
       max_message_n = Math.max(max_message_n, parsePrefixedId(message.id, "msg"))
       ledger.messages.push(message)
     }
     const compaction_ids = new Set<string>()
     let max_compaction_n = 0
     for (const raw_compaction of raw.compactions) {
-      const compaction = parseCompactionRecord(raw_compaction)
+      const compaction = parseCompactionRecord(raw_compaction, message_id_map)
       if (compaction_ids.has(compaction.id)) throw new Error(`duplicate compaction id ${compaction.id}`)
       validateCompactionReferences(compaction, ledger.messages)
       compaction_ids.add(compaction.id)
@@ -218,13 +220,13 @@ function formatCompactionId(n: number): string {
 function parseLedgerMessage(raw: unknown): LedgerMessage {
   if (!isRecord(raw)) throw new Error("ledger message must be an object")
   if (typeof raw.id !== "string") throw new Error("ledger message id must be a string")
-  parsePrefixedId(raw.id, "msg")
+  const id = canonicalPrefixedId(raw.id, "msg")
   if (!isMessageRole(raw.role)) throw new Error("ledger message role is invalid")
   if (typeof raw.text !== "string") throw new Error("ledger message text must be a string")
   if (typeof raw.created_at_iso !== "string") throw new Error("ledger message created_at_iso must be a string")
   if (raw.source !== undefined && typeof raw.source !== "string") throw new Error("ledger message source must be a string")
   return {
-    id: raw.id,
+    id,
     role: raw.role,
     text: raw.text,
     created_at_iso: raw.created_at_iso,
@@ -232,23 +234,27 @@ function parseLedgerMessage(raw: unknown): LedgerMessage {
   }
 }
 
-function parseCompactionRecord(raw: unknown): CompactionRecord {
+function parseCompactionRecord(raw: unknown, message_id_map: Map<string, string>): CompactionRecord {
   if (!isRecord(raw)) throw new Error("compaction record must be an object")
   if (typeof raw.id !== "string") throw new Error("compaction id must be a string")
-  parsePrefixedId(raw.id, "cmp")
+  const id = canonicalPrefixedId(raw.id, "cmp")
   if (typeof raw.from_message_id !== "string") throw new Error("compaction from_message_id must be a string")
   if (typeof raw.to_message_id !== "string") throw new Error("compaction to_message_id must be a string")
   if (typeof raw.summary !== "string") throw new Error("compaction summary must be a string")
   if (typeof raw.created_at_iso !== "string") throw new Error("compaction created_at_iso must be a string")
   if (typeof raw.n_messages_replaced !== "number") throw new Error("compaction n_messages_replaced must be a number")
   return {
-    id: raw.id,
-    from_message_id: raw.from_message_id,
-    to_message_id: raw.to_message_id,
+    id,
+    from_message_id: canonicalMessageReference(raw.from_message_id, message_id_map),
+    to_message_id: canonicalMessageReference(raw.to_message_id, message_id_map),
     summary: raw.summary,
     created_at_iso: raw.created_at_iso,
     n_messages_replaced: raw.n_messages_replaced,
   }
+}
+
+function canonicalMessageReference(id: string, message_id_map: Map<string, string>): string {
+  return message_id_map.get(id) ?? canonicalPrefixedId(id, "msg")
 }
 
 function validateCompactionReferences(record: CompactionRecord, messages: LedgerMessage[]): void {
@@ -283,12 +289,26 @@ function validateCompactionOverlaps(records: CompactionRecord[], messages: Ledge
 }
 
 function parsePrefixedId(id: string, prefix: "msg" | "cmp"): number {
-  if (!id.startsWith(prefix)) throw new Error(`invalid ${prefix} id ${id}`)
-  const suffix = id.slice(prefix.length)
-  if (!/^[0-9]+$/.test(suffix)) throw new Error(`invalid ${prefix} id ${id}`)
+  const canonical = canonicalPrefixedId(id, prefix)
+  const suffix = canonical.slice(prefix.length)
   const n = Number.parseInt(suffix, 10)
   if (!Number.isSafeInteger(n) || n < 1) throw new Error(`invalid ${prefix} id ${id}`)
   return n
+}
+
+function canonicalPrefixedId(id: string, prefix: "msg" | "cmp"): string {
+  if (!id.startsWith(prefix)) throw new Error(`invalid ${prefix} id ${id}`)
+  const suffix = id.slice(prefix.length)
+  if (/^[1-9][0-9]*$/.test(suffix)) return id
+  if (/^0+[0-9]+$/.test(suffix)) {
+    const n = Number.parseInt(suffix, 10)
+    if (Number.isSafeInteger(n) && n >= 1) return `${prefix}${n}`
+  }
+  if (/^[0-9A-Za-z]+$/.test(suffix) && /[A-Za-z]/.test(suffix)) {
+    const n = Number.parseInt(suffix, 36)
+    if (Number.isSafeInteger(n) && n >= 1) return `${prefix}${n}`
+  }
+  throw new Error(`invalid ${prefix} id ${id}`)
 }
 
 function isMessageRole(value: unknown): value is MessageRole {

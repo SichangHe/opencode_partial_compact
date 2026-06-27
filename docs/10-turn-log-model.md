@@ -23,9 +23,9 @@ Our hook rewrites the view per call using the compaction state.
 
 ```jsonc
 {
-  "key": "msg01HZQ..3",                  // first message ID of the range; doubles as the record's identity
-  "from_message_id": "msg01HZQ..3",
-  "to_message_id":   "msg01HZQ..7",
+  "key": "msg1",                  // first message ID of the range; doubles as the record's identity
+  "from_message_id": "msg1",
+  "to_message_id":   "msg5",
   "summary": "Read 12 files (...) — irrelevant.",
   "created_at_iso": "2026-05-16T..."
 }

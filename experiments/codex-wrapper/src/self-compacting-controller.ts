@@ -4,6 +4,7 @@ import {
   type CodexThreadTokenUsage,
 } from "./app-server-adapter.js"
 import { WrapperLedger } from "./ledger.js"
+import { loadSharedPrompt, PCODX_PARTIAL_COMPACT_DEVELOPER_INSTRUCTIONS, PCODX_PARTIAL_COMPACT_DYNAMIC_TOOLS } from "./shared-prompts.js"
 import type { LedgerMessage, MessageRole, PartialCompactArgs, PartialCompactRange, PartialCompactRangesResult, PartialCompactResult } from "./types.js"
 
 type DynamicToolCall = {
@@ -50,49 +51,8 @@ export type SelfCompactingControllerOptions = {
   ledger?: WrapperLedger
 }
 
-const DEFAULT_SYSTEM_INSTRUCTIONS = [
-  "You are Codex behind a PCODX self-compacting app-server controller.",
-  "Use visible `msg...` message ids or `cmp...` compacted-range ids with partial_compact ranges when old recorded context can be replaced by faithful summaries.",
-  "`cmp...` ids refer to already-compacted ranges and can be used as range endpoints when merging or replacing older summaries.",
-  "The controller starts each future app-server turn from the compacted ledger render, so successful compaction reduces future model-visible context.",
-].join("\n")
-
-const DYNAMIC_TOOLS = [
-  {
-    name: "partial_compact_current_session_message_ids",
-    description: "Return the currently visible PCODX ledger ids after controller-side compactions, including message ids and compacted-range ids.",
-    inputSchema: {
-      type: "object",
-      properties: {},
-      additionalProperties: false,
-    },
-  },
-  {
-    name: "partial_compact",
-    description: "Replace one or more disjoint ranges of visible PCODX ledger ids with faithful summaries for future app-server turns. Range endpoints can be msg... message ids or cmp... compacted-range ids.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        ranges: {
-          type: "array",
-          minItems: 1,
-          items: {
-            type: "object",
-            properties: {
-              from_message_id: { type: "string" },
-              to_message_id: { type: "string" },
-              summary: { type: "string" },
-            },
-            required: ["from_message_id", "to_message_id", "summary"],
-            additionalProperties: false,
-          },
-        },
-      },
-      required: ["ranges"],
-      additionalProperties: false,
-    },
-  },
-]
+const DEFAULT_SYSTEM_INSTRUCTIONS = PCODX_PARTIAL_COMPACT_DEVELOPER_INSTRUCTIONS
+const DYNAMIC_TOOLS = PCODX_PARTIAL_COMPACT_DYNAMIC_TOOLS
 
 export class SelfCompactingCodexController {
   readonly ledger: WrapperLedger
@@ -266,6 +226,11 @@ export class SelfCompactingCodexController {
 
   #executeTool(call: DynamicToolCall): DynamicToolResult {
     switch (call.tool) {
+      case "partial_compact_instructions":
+        return {
+          success: true,
+          text: loadSharedPrompt("partial-compact-instruction.md"),
+        }
       case "partial_compact_current_session_message_ids":
         return {
           success: true,

@@ -193,7 +193,7 @@ The collapsed range becomes one synthetic text part attached to
 the first message of the compacted range:
 
 ```text
-[compacted: msg01HZQ..3 .. msg01HZQ..7 — Read 12 files
+[compacted: msg1 .. msg5 — Read 12 files
 (src/main.rs, cargo.toml, ...) — none relevant to the parser bug.]
 ```
 

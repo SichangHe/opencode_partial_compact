@@ -10,7 +10,7 @@ import {
   ContextWindowReminderTracker,
   renderContextWindowReminder,
 } from "../src/app-server-adapter.js"
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises"
+import { mkdir, mkdtemp, readFile, rm, symlink, utimes, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -144,6 +144,31 @@ describe("WrapperLedger", () => {
     }
     invalid.compactions[0] = { ...invalid.compactions[0], from_message_id: "msg999999" }
     expect(() => WrapperLedger.fromSnapshot(invalid)).toThrow("references missing from_message_id")
+  })
+
+  it("canonicalizes legacy padded and base36 snapshot ids", () => {
+    const loaded = WrapperLedger.fromSnapshot({
+      schema_version: 1,
+      session_id: "legacy-session",
+      messages: [
+        { id: "msg000001", role: "user", text: "first", created_at_iso: new Date(0).toISOString() },
+        { id: "msg00000A", role: "assistant", text: "tenth", created_at_iso: new Date(0).toISOString() },
+      ],
+      compactions: [
+        {
+          id: "cmp000001",
+          from_message_id: "msg000001",
+          to_message_id: "msg000001",
+          summary: "legacy summary",
+          created_at_iso: new Date(0).toISOString(),
+          n_messages_replaced: 1,
+        },
+      ],
+    })
+
+    expect(loaded.currentVisibleMessageIds()).toEqual(["cmp1", "msg10"])
+    expect(loaded.append("tool", "next").id).toBe("msg11")
+    expect(loaded.renderVisibleContext("system")).toContain("legacy summary\n<aboveturn id=\"cmp1\"/>")
   })
 })
 
@@ -624,6 +649,43 @@ describe("agent wrapper", () => {
       )
       expect(requireString(result.run_dir)).toBe(run_dir)
       expect(await readFile(join(run_dir, "ledger.json"), "utf8")).toBe("keep")
+    } finally {
+      await rm(source_codex_home, { recursive: true, force: true })
+      await rm(xdg_state_home, { recursive: true, force: true })
+    }
+  })
+
+  it("reports old-run cleanup only when explicitly requested", async () => {
+    const source_codex_home = await mkdtemp(join(tmpdir(), "pcodx-source-codex-home-test-"))
+    const xdg_state_home = await mkdtemp(join(tmpdir(), "pcodx-xdg-state-test-"))
+    const old_date_dir = join(xdg_state_home, "pcodx", "runs", "2000-01-01")
+    const old_run_dir = join(old_date_dir, "old-run")
+    const active_run_dir = join(xdg_state_home, "pcodx", "runs", "2099-01-01", "active-run")
+    try {
+      await mkdir(old_run_dir, { recursive: true })
+      await writeFile(join(old_run_dir, "ledger.json"), "keep", "utf8")
+      const old_time = new Date("2000-01-02T00:00:00Z")
+      await utimes(old_run_dir, old_time, old_time)
+      await utimes(old_date_dir, old_time, old_time)
+
+      const result = agentJsonWithEnv(
+        { XDG_STATE_HOME: xdg_state_home },
+        "frontend",
+        "--dry-run",
+        "--cleanup-old-runs",
+        "--run-dir",
+        active_run_dir,
+        "--source-codex-home",
+        source_codex_home,
+        "--",
+        "--no-alt-screen",
+      )
+
+      const cleanup = requireRecord(result.cleanup_old_runs)
+      expect(cleanup.dry_run).toBe(true)
+      expect(cleanup.candidate_dirs).toEqual([old_date_dir])
+      expect(cleanup.deleted_dirs).toEqual([])
+      expect(await readFile(join(old_run_dir, "ledger.json"), "utf8")).toBe("keep")
     } finally {
       await rm(source_codex_home, { recursive: true, force: true })
       await rm(xdg_state_home, { recursive: true, force: true })
