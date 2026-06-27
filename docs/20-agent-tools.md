@@ -74,8 +74,10 @@ use `partial_compact_current_session_message_ids` for endpoint selection.
 
 ## `partial_compact_current_session_message_ids`
 
-Returns the current session's ordered visible `msg...`
+Returns the current session's ordered usable visible `msg...`
 IDs after existing partial-compaction sidecars are applied.
+Synthetic carrier messages for already-compacted ranges are omitted because
+they would overlap active records if reused as endpoints.
 The list is a snapshot; agents should use the newest list and
 refresh this tool after `partial_compact` or
 later turns before choosing endpoints.

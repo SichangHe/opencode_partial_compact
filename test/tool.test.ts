@@ -343,7 +343,8 @@ describe("partial_compact tool", () => {
     const output = typeof raw === "string" ? raw : raw.output
 
     expect(output).toContain("msg01C, msg01D")
-    expect(output).not.toContain("msg01A, msg01B")
+    expect(output).not.toContain("msg01A")
+    expect(output).not.toContain("msg01B")
   })
 
   it("rebaselines reminder cadence immediately after a successful compaction", async () => {
