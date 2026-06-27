@@ -41,7 +41,7 @@
     "indentation": "    "
   },
   "scripts": {
-    "build": "tsc && rm -rf dist/prompts && cp -R src/prompts dist/prompts",
+    "build": "tsc && rm -rf dist/prompts && cp -R vendor/agent_partial_compact_common/prompts dist/prompts",
     "typecheck": "tsc --noEmit",
     "test": "bun test"
   },

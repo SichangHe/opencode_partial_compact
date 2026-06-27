@@ -20,7 +20,7 @@ This is the durable pickup map for the current implementation.
 | ---------------------------- | --------------------------------------------- |
 | Server plugin registration   | `src/plugin.ts`                               |
 | Agent tool schema            | `src/tool.ts`                                 |
-| Prompt Markdown source files | `src/prompts/*.md`                            |
+| Prompt Markdown source files | `vendor/agent_partial_compact_common/prompts/*.md` |
 | Prompt loading/rendering     | `src/prompt-loader.ts`, `src/instructions.ts` |
 | TUI slash command            | `src/tui.ts`                                  |
 | TUI checkpoint prompt        | `src/tui-checkpoints.ts`                      |

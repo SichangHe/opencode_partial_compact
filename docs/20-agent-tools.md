@@ -25,11 +25,11 @@ the model sees one compaction mutator plus read-only helper tools.
 ```jsonc
 {
   "name": "partial_compact",
-  "description": "from src/prompts/partial-compact-tool-description.md",
+  "description": "from vendor/agent_partial_compact_common/prompts/partial-compact-tool-description.md",
   "args": {
     "ranges": {
       "type": "array",
-      "description": "from src/prompts/partial-compact-arg-ranges.md"
+      "description": "from vendor/agent_partial_compact_common/prompts/partial-compact-arg-ranges.md"
     }
   },
   "returns": {
@@ -45,7 +45,8 @@ the model sees one compaction mutator plus read-only helper tools.
 ```
 
 The model-visible tool descriptions and
-argument descriptions are Markdown source files under `src/prompts/`;
+argument descriptions are Markdown source files from the
+`agent_partial_compact_common` submodule;
 `bun run build` copies them to `dist/prompts/` for runtime loading.
 
 Batch mode prevalidates all requested current-session ranges before the sidecar

@@ -19,7 +19,6 @@ opencode-partial-compact/
     tool.ts           # partial_compact + read-only helper tool definitions
     instructions.ts   # prompt accessors
     prompt-loader.ts  # Markdown prompt loader + renderer
-    prompts/          # Markdown prompt source files copied to dist/prompts
     tui.ts            # /partial_compact TUI command
     tui-checkpoints.ts# checkpoint picker + one-shot agent prompt
     state.ts          # sidecar persistence
@@ -32,6 +31,8 @@ opencode-partial-compact/
     validate.test.ts
     state.test.ts
   dist/               # tsc output plus copied prompt Markdown
+  vendor/agent_partial_compact_common/
+    prompts/          # shared Markdown prompt source files copied to dist/prompts
 ```
 
 ## Plugin entry

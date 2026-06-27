@@ -306,14 +306,14 @@ async function readPromptInput(parsed: ParsedArgs): Promise<string> {
 }
 
 async function readOptionalPromptInput(parsed: ParsedArgs): Promise<string | null> {
-  const parts: string[] = []
-  for (const path of parsed.flags.get("prompt-file") ?? []) {
-    parts.push((await readFile(path, "utf8")).trimEnd())
-  }
+  const prompt_files = parsed.flags.get("prompt-file") ?? []
   const prompt = lastFlag(parsed, "prompt")
-  if (prompt !== undefined) parts.push(prompt)
-  if (parts.length === 0) return null
-  return parts.filter(part => part.length > 0).join("\n\n")
+  if (prompt !== undefined && prompt_files.length > 0) throw new Error("use --prompt or --prompt-file, not both")
+  if (prompt_files.length > 1) throw new Error("use one --prompt-file to preserve exact text")
+  if (prompt !== undefined) return prompt
+  const path = prompt_files[0]
+  if (path !== undefined) return await readFile(path, "utf8")
+  return null
 }
 
 async function handleInteractiveLine(state: ControllerState, line: string, timeout_ms: number): Promise<boolean> {

@@ -125,7 +125,7 @@
   - reuse the same `--run-dir` and `--session-id` to continue the controller-owned interactive session
   - `bun run controller -- --run-dir runs/my-session record --role tool --text-file raw-context.txt`
   - `bun run controller -- --run-dir runs/my-session ids`
-  - `bun run controller -- --run-dir runs/my-session compact --range msg000001..msg000001 --summary "faithful summary of stale context"`
+  - `bun run controller -- --run-dir runs/my-session compact --range msg1..msg1 --summary "faithful summary of stale context"`
   - `bun run controller -- --run-dir runs/my-session turn --prompt "continue from the compacted context"`
   - the `compact` command writes `runs/my-session/model-visible-context.txt`
   - the next `turn` command injects that compacted ledger render into a fresh Codex app-server thread
@@ -172,8 +172,8 @@
   - the PCODX MCP server cannot read live hidden native usage because Codex does not pass the real session id, session JSONL path, token counter, or pending hidden transcript state into MCP server calls
 - XML-like ledger rendering boundary
   - `WrapperLedger.renderVisibleContext` renders recorded PCODX state as one injected user context item
-  - preserved message text is left first and receives an appended self-closing marker such as `<pcodx-message id="msg000001" role="assistant" />`
-  - compacted summaries replace stale ranges and receive only an appended marker such as `<pcodx-compacted id="cmp000001" range="msg000002..msg000004" />`
+  - preserved message text is left first and receives an appended self-closing marker such as `<aboveturn id="msg1"/>`
+  - compacted summaries replace stale ranges and receive only an appended marker such as `<aboveturn id="cmp1"/>`
   - system instructions are not wrapped in a synthetic `<system>` tag
   - assistant and tool outputs are captured as ordinary completed turn data first, then annotated only when rendering future ledger context
   - this still changes future prompt-cache reuse after compaction because the injected context changes, but it avoids prepending a synthetic tag before preserved generated output

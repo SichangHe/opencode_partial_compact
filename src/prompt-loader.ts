@@ -1,8 +1,11 @@
 import { readFileSync } from "node:fs"
-import { dirname, join } from "node:path"
+import { basename, dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
-const promptsDir = join(dirname(fileURLToPath(import.meta.url)), "prompts")
+const moduleDir = dirname(fileURLToPath(import.meta.url))
+const promptsDir = basename(moduleDir) === "src"
+  ? join(moduleDir, "..", "vendor", "agent_partial_compact_common", "prompts")
+  : join(moduleDir, "prompts")
 
 export function loadPrompt(name: string): string {
   return readFileSync(join(promptsDir, name), "utf8").trim()

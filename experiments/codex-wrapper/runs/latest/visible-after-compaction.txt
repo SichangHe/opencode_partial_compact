@@ -6,7 +6,7 @@ Find the production payment API timeout problem and recommend the smallest safe 
 <aboveturn id="msg1"/>
 
 stale discovery: checked README and legacy staging audit log; both mention old 30000ms staging behavior and are not production evidence. Kept production config outside this compacted range.
-<pcodx-compacted id="cmp1" range="msg2..msg4" />
+<aboveturn id="cmp1"/>
 
 read_file config/production.json
 

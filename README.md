@@ -116,8 +116,9 @@ mandatory reminders still appear before the window is exhausted. Reminder text u
 ## Dev workflow
 
 ```sh
+git submodule update --init --recursive
 bun install
-bun run build   # tsc → dist/ and copies src/prompts → dist/prompts
+bun run build   # tsc → dist/ and copies shared prompts → dist/prompts
 bun test        # snapshot + validate + state tests
 bun x tsc --noEmit  # type-check only
 ```

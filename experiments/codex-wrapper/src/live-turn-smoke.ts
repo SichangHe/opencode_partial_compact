@@ -6,7 +6,7 @@ const visibleContext = [
   "",
   "Find timeout issue.\n<aboveturn id=\"msg1\"/>",
   "",
-  "stale README and legacy audit were checked and are not production evidence.\n<pcodx-compacted id=\"cmp1\" range=\"msg2..msg4\" />",
+  "stale README and legacy audit were checked and are not production evidence.\n<aboveturn id=\"cmp1\"/>",
   "",
   "production config requestTimeoutMs=12000 upstreamDeadlineMs=9000\n<aboveturn id=\"msg5\"/>",
   "",

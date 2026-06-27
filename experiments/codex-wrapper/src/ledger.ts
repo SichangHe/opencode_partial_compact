@@ -171,7 +171,7 @@ export class WrapperLedger {
       if (entry.kind === "compaction") {
         return [
           entry.record.summary,
-          `<pcodx-compacted id="${entry.record.id}" range="${entry.record.from_message_id}..${entry.record.to_message_id}" />`,
+          `<aboveturn id="${entry.record.id}"/>`,
         ].join("\n")
       }
       return [
@@ -208,11 +208,11 @@ export class WrapperLedger {
 }
 
 export function formatMessageId(n: number): string {
-  return `msg${n.toString(36).toUpperCase()}`
+  return `msg${n}`
 }
 
 function formatCompactionId(n: number): string {
-  return `cmp${n.toString(36).toUpperCase()}`
+  return `cmp${n}`
 }
 
 function parseLedgerMessage(raw: unknown): LedgerMessage {
@@ -285,8 +285,8 @@ function validateCompactionOverlaps(records: CompactionRecord[], messages: Ledge
 function parsePrefixedId(id: string, prefix: "msg" | "cmp"): number {
   if (!id.startsWith(prefix)) throw new Error(`invalid ${prefix} id ${id}`)
   const suffix = id.slice(prefix.length)
-  if (!/^[0-9A-Z]+$/.test(suffix)) throw new Error(`invalid ${prefix} id ${id}`)
-  const n = Number.parseInt(suffix, 36)
+  if (!/^[0-9]+$/.test(suffix)) throw new Error(`invalid ${prefix} id ${id}`)
+  const n = Number.parseInt(suffix, 10)
   if (!Number.isSafeInteger(n) || n < 1) throw new Error(`invalid ${prefix} id ${id}`)
   return n
 }
