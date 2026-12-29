@@ -174,12 +174,3 @@ result with a break-even estimate, or both.
 **Strongly suggested starting point for
 v0.** Adding parts / peek / restore later, only when
 a real session shows the gap.
-
-## What I will do next
-
-1. Wait for empirical-run subagent to finish.
-1. Email user with this critique + the v0-trivial-alternative recommendation,
-    ask if we should pivot to that or stay with the richer design (perhaps with
-    C1..C7 fixed).
-1. After user input, do the consolidated doc rewrite in one pass.
-1. Then implement.

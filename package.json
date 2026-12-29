@@ -30,10 +30,7 @@
     "exclude": [
       "docs/tmp/**",
       "docs/temp/**",
-      "docs/plans/**",
-      "docs/tasks/**",
-      "docs/work-manager/**",
-      "docs/workmanager/**"
+      "docs/plans/**"
     ],
     "line-width": 80,
     "emphasis-marker": "*",

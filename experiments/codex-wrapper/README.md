@@ -64,7 +64,7 @@
   - generated verifier artifacts are evidence for the front-end proxy and controller paths and are isolated per verifier run
 - controller agent wrapper
   - stable wrapper command: `bun run agent -- <command>`
-  - `bun run agent -- start --task-file TASK.md --root /path/to/work-logs --tmux-session opc --workdir /repo/or/task/workdir`
+  - `bun run agent -- start --task-file TASK.md --root /path/to/work-logs --tmux-session work --workdir /repo/or/task/workdir`
   - `agent start` routes to `manager-agent-launch.ts`, opens a tmux window, starts the controller `interactive` command, and sends manager worker defaults plus the task file as the first controller turn
   - `bun run agent -- continue --run-dir runs/my-session --session-id my-session`
   - `agent continue` routes back to the same controller run dir and session id
@@ -86,9 +86,9 @@
   - launches real Codex front-end with `codex --remote`
   - starts a real upstream `codex app-server`
   - both spawned Codex processes use a child `CODEX_HOME` under the run directory
-  - the child config copies only non-secret routing defaults such as model and proxy base URLs from the human's normal Codex config
-  - for the local proxy setup, the launcher writes a dummy `auth_mode="apikey"` child auth file with `cligate-local-proxy`
-  - this keeps the native UI out of ChatGPT login/refresh-token rotation while preserving the human proxy route
+  - the child config copies only non-secret routing defaults such as model and proxy base URLs from the user's normal Codex config
+  - when the base URL is a proxy on this machine, the launcher writes a dummy `auth_mode="apikey"` child auth file with `local-proxy`
+  - this keeps the native UI out of ChatGPT login/refresh-token rotation while preserving the user's proxy route
   - places a PCODX websocket proxy between them
   - native Codex owns slash-command parsing, TUI rendering, approval UX, status, and history UI
   - `/review` remains native front-end behavior and reaches app-server `review/start`
@@ -115,7 +115,7 @@
 - controller CLI
   - `bun run controller -- --run-dir runs/my-session --session-id my-session interactive`
   - starts a human-facing REPL backed by the self-compacting app-server controller
-  - manager launch wrapper: `bun run manager:agent -- --task-file TASK.md --root /path/to/work-logs --tmux-session opc --workdir /repo/or/task/workdir`
+  - manager launch wrapper: `bun run manager:agent -- --task-file TASK.md --root /path/to/work-logs --tmux-session work --workdir /repo/or/task/workdir`
   - the wrapper opens a tmux window, starts `interactive`, and sends manager worker defaults plus the task file as the first controller turn
   - the wrapper injects manager launch context into the first turn: tmux target, task file, controller run dir, controller session id, and continuation command
   - the wrapper prints `tmux_target`, `run_dir`, `session_id`, prompt files, continuation command, and the exact controller command
@@ -148,10 +148,6 @@
   - concrete triggers include before manager compact/resume requests, before new broad exploration/verifier loops when prior recorded context is stale, after commit/push/report phases, after roughly 10 substantive tool or command results without recording, or whenever context feels crowded enough to slow reasoning
   - context-window reminders in normal manager workers remain static startup instructions to watch Codex's context-used/status indicator; no dynamic MCP reminder exists because the server cannot read Codex's hidden native context usage
   - MCP helper receipts return `native_context_rewritten: false` to prevent confusing sidecar ledger recording with stock CLI transcript replacement
-  - worker feedback should keep these lanes separate:
-    - PCODX owns whether partial-compaction tools were available, usable, and triggered at the right times
-    - manager/report helpers own `omo_report.sh` message-file allocation policy, including private `--alloc-message-file` paths
-    - proof-domain harness docs own ignored `runs/` artifact review policy, including explicit artifact, verifier-log, and diff paths
   - `bun run smoke:mcp` verifies the server tool list omits `partial_compact`, rejects direct calls to it, and keeps sidecar recording/id helpers working
   - `bun run smoke:pcodx-startup` verifies Codex receives the shared text through `developer_instructions`
   - root cause of the live PCODX failure: this path changes only the MCP sidecar ledger and tool result; it does not rewrite Codex's hidden native transcript, so the next stock CLI model call still carries the original transcript

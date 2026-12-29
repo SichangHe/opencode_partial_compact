@@ -2,7 +2,7 @@
 
 purpose
 
-- compact handoff tree for OPC supervisor work
+- index of the PCODX recovery docs
 - scope
   - explain current OpenCode partial compaction
   - explain PCODX Codex paths
@@ -19,8 +19,6 @@ read order
 - `retain-quarantine.md`
   - code to keep before deletion
   - code to quarantine or delete
-- `next-worker-prompt.md`
-  - exact implementation-worker prompt for the manager
 
 main conclusion
 

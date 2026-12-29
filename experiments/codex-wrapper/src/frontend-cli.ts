@@ -32,7 +32,7 @@ type CleanupOldRunsReport = {
   deleted_dirs: string[]
 }
 
-const DEFAULT_PROXY_API_KEY = "cligate-local-proxy"
+const DEFAULT_PROXY_API_KEY = "local-proxy"
 const STATE_RETENTION_DAYS = 14
 const CHILD_AUTH_MARKER = "pcodx-frontend-proxy"
 let n_default_run_dirs = 0
@@ -285,8 +285,6 @@ function renderChildAuth(auth_strategy: string): string {
     OPENAI_API_KEY: DEFAULT_PROXY_API_KEY,
     tokens: null,
     last_refresh: null,
-    cligate_managed_by: "cligate",
-    cligate_bootstrap_mode: "api-key",
     pcodx_managed_by: CHILD_AUTH_MARKER,
   }, null, 2)}\n`
 }

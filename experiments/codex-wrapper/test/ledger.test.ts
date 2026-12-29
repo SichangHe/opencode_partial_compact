@@ -424,7 +424,7 @@ describe("agent wrapper", () => {
         "--task-file",
         task_file,
         "--tmux-session",
-        "opc",
+        "work",
         "--workdir",
         run_dir,
         "--worker-defaults",
@@ -490,8 +490,8 @@ describe("agent wrapper", () => {
     try {
       await writeFile(join(source_codex_home, "config.toml"), [
         'model = "gpt-5.5"',
-        'chatgpt_base_url = "http://localhost:18181/backend-api/"',
-        'openai_base_url = "http://localhost:18181"',
+        'chatgpt_base_url = "http://localhost:8080/backend-api/"',
+        'openai_base_url = "http://localhost:8080"',
         'preferred_auth_method = "chatgpt"',
         "",
       ].join("\n"), "utf8")
@@ -519,10 +519,10 @@ describe("agent wrapper", () => {
       expect(result.acceptance_scope).toBe("codex front-end remote app-server proxy")
       expect(result.child_auth_strategy).toBe("local-proxy-api-key")
       const child_config_values = requireRecord(result.child_config_values)
-      expect(child_config_values.openai_base_url).toBe('"http://localhost:18181"')
+      expect(child_config_values.openai_base_url).toBe('"http://localhost:8080"')
       expect(child_config_values.preferred_auth_method).toBeUndefined()
       const child_env = requireRecord(result.child_env)
-      expect(child_env.OPENAI_API_KEY).toBe("cligate-local-proxy")
+      expect(child_env.OPENAI_API_KEY).toBe("local-proxy")
       expect(child_env.CODEX_API_KEY).toBe("<unset>")
       expect(child_env.CODEX_ACCESS_TOKEN).toBe("<unset>")
       expect(child_env.OPENAI_ACCESS_TOKEN).toBe("<unset>")
@@ -742,7 +742,7 @@ describe("agent wrapper", () => {
     try {
       await mkdir(child_codex_home, { recursive: true })
       await writeFile(join(source_codex_home, "config.toml"), [
-        'openai_base_url = "http://localhost:18181"',
+        'openai_base_url = "http://localhost:8080"',
         "",
       ].join("\n"), "utf8")
       await writeFile(join(child_codex_home, "auth.json"), JSON.stringify({ auth_mode: "chatgpt" }), "utf8")
@@ -794,7 +794,7 @@ describe("agent wrapper", () => {
     const run_dir = await mkdtemp(join(tmpdir(), "pcodx-frontend-chatgpt-only-test-"))
     try {
       await writeFile(join(source_codex_home, "config.toml"), [
-        'chatgpt_base_url = "http://localhost:18181/backend-api/"',
+        'chatgpt_base_url = "http://localhost:8080/backend-api/"',
         "",
       ].join("\n"), "utf8")
       const result = agentJson(
@@ -809,7 +809,7 @@ describe("agent wrapper", () => {
       )
       expect(result.child_auth_strategy).toBe("dry-run-auth-unresolved")
       const child_config_values = requireRecord(result.child_config_values)
-      expect(child_config_values.chatgpt_base_url).toBe('"http://localhost:18181/backend-api/"')
+      expect(child_config_values.chatgpt_base_url).toBe('"http://localhost:8080/backend-api/"')
       const child_env = requireRecord(result.child_env)
       expect(child_env.OPENAI_API_KEY).toBe("<unset>")
     } finally {
@@ -823,7 +823,7 @@ describe("agent wrapper", () => {
     const run_dir = await mkdtemp(join(tmpdir(), "pcodx-frontend-ipv6-test-"))
     try {
       await writeFile(join(source_codex_home, "config.toml"), [
-        'openai_base_url = "http://[::1]:18181"',
+        'openai_base_url = "http://[::1]:8080"',
         "",
       ].join("\n"), "utf8")
       const result = agentJson(
@@ -838,7 +838,7 @@ describe("agent wrapper", () => {
       )
       expect(result.child_auth_strategy).toBe("local-proxy-api-key")
       const child_env = requireRecord(result.child_env)
-      expect(child_env.OPENAI_API_KEY).toBe("cligate-local-proxy")
+      expect(child_env.OPENAI_API_KEY).toBe("local-proxy")
     } finally {
       await rm(source_codex_home, { recursive: true, force: true })
       await rm(run_dir, { recursive: true, force: true })
@@ -851,7 +851,7 @@ describe("agent wrapper", () => {
     const outside_dir = await mkdtemp(join(tmpdir(), "pcodx-frontend-outside-test-"))
     try {
       await writeFile(join(source_codex_home, "config.toml"), [
-        'openai_base_url = "http://localhost:18181"',
+        'openai_base_url = "http://localhost:8080"',
         "",
       ].join("\n"), "utf8")
       await symlink(outside_dir, join(run_dir, "escape"))
@@ -883,7 +883,7 @@ describe("agent wrapper", () => {
     try {
       await mkdir(child_codex_home, { recursive: true })
       await writeFile(join(source_codex_home, "config.toml"), [
-        'openai_base_url = "http://localhost:18181"',
+        'openai_base_url = "http://localhost:8080"',
         "",
       ].join("\n"), "utf8")
       const outside_auth = join(outside_dir, "auth.json")
@@ -1287,7 +1287,7 @@ function managerDryRun(root: string, task_file: string, worker_defaults: string,
     "--task-file",
     task_file,
     "--tmux-session",
-    "opc",
+    "work",
     "--workdir",
     root,
     "--worker-defaults",

@@ -15,7 +15,7 @@ This minimal Opencode plugin skeleton proves two assumptions needed before commi
 
 ```json
 {
-  "plugin": ["/ssd1/sichangheagent/opencode_partial_compact/experiments/poc/dist/index.js"]
+  "plugin": ["/path/to/opencode_partial_compact/experiments/poc/dist/index.js"]
 }
 ```
 

@@ -26,9 +26,9 @@ type RunResult = {
 }
 
 const POC_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
-const DEFAULT_ROOT = process.env.OMO_WORK_LOGS_ROOT ?? join(homedir(), "work_logs")
+const DEFAULT_ROOT = process.env.PCODX_TASK_ROOT ?? join(homedir(), "pcodx_tasks")
 const DEFAULT_RUN_ROOT = process.env.PCODX_CONTROLLER_RUN_ROOT ?? join(tmpdir(), "pcodx-controller-agents")
-const DEFAULT_WORKER_DEFAULTS = process.env.OMO_WORKER_DEFAULTS ?? join(homedir(), ".config", "omo_manager", "WORKER_DEFAULTS.md")
+const DEFAULT_WORKER_DEFAULTS = process.env.PCODX_WORKER_DEFAULTS ?? join(homedir(), ".config", "pcodx", "WORKER_DEFAULTS.md")
 
 async function main(argv: string[]): Promise<void> {
   const args = parseArgs(argv)

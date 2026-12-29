@@ -3,7 +3,7 @@
 All v0 design choices are now locked.
 Historical record of how each was decided.
 
-## Round 1 (first email to user)
+## Round 1
 
 | ID    | Question                                 | Resolution                                                                                                                                                                      |
 | ----- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -22,11 +22,11 @@ Historical record of how each was decided.
 
 | ID  | Question                                                      | Resolution                                                                                               |
 | --- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Q-A | Pivot to trivial v0 or keep richer design with critique fixes | **Pivot.** (Implicit approval via user's "the agent's instincts are right".)                             |
+| Q-A | Pivot to trivial v0 or keep richer design with critique fixes | **Pivot.**                                                                                               |
 | Q-B | Persistence: piggyback CompactionPart vs sidecar              | **Spike piggyback (timeboxed 1 hr); fallback sidecar.** See `50-persistence.md`. Spike in progress.      |
 | Q-C | Drop tag injection                                            | **Drop entirely for v0.**                                                                                |
 | Q-D | Bun-only vs Node                                              | **Bun-only.** Matches the ecosystem (Opencode, DCP, oh-my-openagent).                                    |
-| Q-E | Repo location                                                 | **Same repo (`/ssd1/sichangheagent/opencode_partial_compact/`), public-ready structure, publish later.** |
+| Q-E | Repo location                                                 | **Same repo, public-ready structure.**                                                                   |
 
 ## Deferred to v0.1+
 
